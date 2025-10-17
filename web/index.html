@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>智能垃圾分类识别系统</title>
+  <style>
+    body {
+      font-family: "Microsoft YaHei";
+      text-align: center;
+      margin-top: 100px;
+      background-color: #f6f8fa;
+    }
+    h1 {
+      color: #333;
+    }
+    #preview {
+      margin-top: 20px;
+      max-width: 300px;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.2);
+    }
+    .btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background-color: #008CBA;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background-color: #005f7f;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 20px;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <h1>♻️ 智能垃圾分类识别系统</h1>
+  <input type="file" id="fileInput" accept="image/*"><br>
+  <img id="preview" src="" hidden><br>
+  <button class="btn" onclick="uploadImage()">识别垃圾类型</button>
+  <div id="result"></div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const preview = document.getElementById('preview');
+    const result = document.getElementById('result');
+
+    fileInput.onchange = () => {
+      const file = fileInput.files[0];
+      preview.src = URL.createObjectURL(file);
+      preview.hidden = false;
+      result.textContent = '';
+    };
+
+    async function uploadImage() {
+      const file = fileInput.files[0];
+      if (!file) {
+        alert('请先选择图片！');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      result.textContent = '识别中...';
+      const res = await fetch('/predict', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (data.result) {
+        result.textContent = `识别结果：${data.result}`;
+      } else {
+        result.textContent = `错误：${data.error}`;
+      }
+    }
+  </script>
+</body>
+</html>
